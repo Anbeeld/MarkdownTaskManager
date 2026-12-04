@@ -320,36 +320,13 @@
         });
 
         const folderButton = document.getElementById('selectFolderBtn');
-        const folderPermissionTooltip = document.getElementById('folderPermissionTooltip');
+        const folderPermissionDialog = document.getElementById('folderPermissionDialog');
 
-        function setFolderPermissionTooltip(visible) {
-            folderPermissionTooltip.hidden = !visible;
-            if (visible) {
-                folderButton.setAttribute('aria-describedby', folderPermissionTooltip.id);
-            } else {
-                folderButton.removeAttribute('aria-describedby');
-            }
-        }
+        folderPermissionDialog.addEventListener('close', () => folderButton.focus());
+        folderButton.addEventListener('click', chooseBoardFolder);
+        document.getElementById('choosePermissionFolderBtn').addEventListener('click', chooseBoardFolder);
 
-        function explainFolderPermission() {
-            if (httpPreview) setFolderPermissionTooltip(true);
-        }
-
-        folderButton.addEventListener('focus', explainFolderPermission);
-        folderButton.addEventListener('pointerenter', explainFolderPermission);
-        document.addEventListener('keydown', event => {
-            if (event.key === 'Escape' && !folderPermissionTooltip.hidden) {
-                setFolderPermissionTooltip(false);
-            }
-        });
-        document.addEventListener('pointerdown', event => {
-            if (!folderPermissionTooltip.hidden && !folderButton.parentElement.contains(event.target)) {
-                setFolderPermissionTooltip(false);
-            }
-        });
-
-        // Select folder
-        folderButton.addEventListener('click', async () => {
+        async function chooseBoardFolder() {
             try {
                 // Start in last used directory if available
                 const options = { mode: 'readwrite' };
@@ -378,6 +355,6 @@
                     console.error(error);
                 }
             }
-        });
+        }
 
         // Load kanban.md file
