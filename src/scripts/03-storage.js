@@ -319,8 +319,37 @@
             });
         });
 
+        const folderButton = document.getElementById('selectFolderBtn');
+        const folderPermissionTooltip = document.getElementById('folderPermissionTooltip');
+
+        function setFolderPermissionTooltip(visible) {
+            folderPermissionTooltip.hidden = !visible;
+            if (visible) {
+                folderButton.setAttribute('aria-describedby', folderPermissionTooltip.id);
+            } else {
+                folderButton.removeAttribute('aria-describedby');
+            }
+        }
+
+        function explainFolderPermission() {
+            if (httpPreview) setFolderPermissionTooltip(true);
+        }
+
+        folderButton.addEventListener('focus', explainFolderPermission);
+        folderButton.addEventListener('pointerenter', explainFolderPermission);
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && !folderPermissionTooltip.hidden) {
+                setFolderPermissionTooltip(false);
+            }
+        });
+        document.addEventListener('pointerdown', event => {
+            if (!folderPermissionTooltip.hidden && !folderButton.parentElement.contains(event.target)) {
+                setFolderPermissionTooltip(false);
+            }
+        });
+
         // Select folder
-        document.getElementById('selectFolderBtn').addEventListener('click', async () => {
+        folderButton.addEventListener('click', async () => {
             try {
                 // Start in last used directory if available
                 const options = { mode: 'readwrite' };

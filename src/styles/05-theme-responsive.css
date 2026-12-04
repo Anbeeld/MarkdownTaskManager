@@ -68,5 +68,8 @@
             }
         }
         @media (max-width: 480px) {
+            .folder-permission { position: static; }
+            .folder-permission-tooltip { inset-inline-end: 1rem; }
+            .folder-permission-tooltip::before { display: none; }
             .kanban-column { flex: 0 0 92%; }
         }

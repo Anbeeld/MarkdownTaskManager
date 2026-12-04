@@ -23,7 +23,10 @@
                 </select>
                 <button id="renameProjectBtn" class="btn btn-secondary" style="display: none; padding: 0.6rem;" title="Renommer le projet" onclick="renameCurrentProject()">✏️</button>
                 <button id="deleteProjectBtn" class="btn btn-secondary" style="display: none; padding: 0.6rem;" title="Supprimer le projet" onclick="deleteCurrentProject()">🗑️</button>
-                <button id="selectFolderBtn" class="btn btn-primary">📁 Dossier</button>
+                <div class="folder-permission">
+                    <button id="selectFolderBtn" class="btn btn-primary">📁 Dossier</button>
+                    <div id="folderPermissionTooltip" class="folder-permission-tooltip" role="tooltip" hidden></div>
+                </div>
                 <button id="newTaskBtn" class="btn btn-secondary" style="display: none;">➕ Tâche</button>
                 <button id="archiveBtn" class="btn btn-secondary" style="display: none;">📦 Archives</button>
                 <button id="manageColsBtn" class="btn btn-secondary" style="display: none;">⚙️ Colonnes</button>
@@ -110,7 +113,6 @@
     </div>
 
     <div id="kanbanView" style="display: none;">
-        <p id="httpPreviewNotice" hidden style="color: var(--text-secondary); margin: 1rem 2rem 0;"></p>
         <div id="debugInfo" class="debug-info" style="display: none;"></div>
         <div class="kanban-board" id="kanbanBoard"></div>
     </div>

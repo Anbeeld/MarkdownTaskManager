@@ -35,6 +35,39 @@
             gap: 0.5rem;
         }
 
+        .folder-permission {
+            position: relative;
+        }
+
+        .folder-permission-tooltip {
+            position: absolute;
+            top: calc(100% + 0.5rem);
+            inset-inline-end: 0;
+            z-index: 1;
+            width: min(15rem, calc(100vw - 2rem));
+            padding: 0.65rem 0.8rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            box-shadow: var(--shadow-hover);
+            font-size: 0.875rem;
+            line-height: 1.4;
+        }
+
+        .folder-permission-tooltip::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            inset-inline-end: 1.5rem;
+            width: 8px;
+            height: 8px;
+            transform: rotate(45deg);
+            border-top: 1px solid var(--border-color);
+            border-left: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+        }
+
         .btn-primary {
             background: var(--accent);
             color: white;

@@ -37,7 +37,7 @@
                 document.getElementById('kanbanView').style.display = 'block';
                 document.getElementById('filterBar').style.display = 'block';
                 document.getElementById('archiveBtn').style.display = 'inline-flex';
-                document.getElementById('httpPreviewNotice').hidden = false;
+                setFolderPermissionTooltip(true);
             } catch (error) {
                 console.warn('Could not load the sibling Kanban board:', error);
             }
@@ -45,7 +45,7 @@
 
         async function loadKanbanFile() {
             httpPreview = false;
-            document.getElementById('httpPreviewNotice').hidden = true;
+            setFolderPermissionTooltip(false);
             try {
                 kanbanFileHandle = await directoryHandle.getFileHandle('kanban.md');
                 const file = await kanbanFileHandle.getFile();
