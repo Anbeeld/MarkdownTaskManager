@@ -1,6 +1,6 @@
         // File System Access API
         let directoryHandle = null;
-        let httpPreview = false;
+        let readOnlyPreview = false;
         let kanbanFileHandle = null;
         let currentKanbanContent = '';
         let tasks = [];

@@ -34,7 +34,7 @@
 
                 // Ask for custom name for new projects if not provided
                 let finalCustomName = customName;
-                if (isNewProject && !customName) {
+                if (isNewProject && customName === null) {
                     finalCustomName = prompt(t('prompt.projectName', {name: projectName})) || '';
                 }
 
@@ -122,7 +122,7 @@
                 selector.style.display = 'block';
 
                 // Only mark as selected if kanban is actually loaded
-                const isKanbanLoaded = document.getElementById('kanbanView').style.display !== 'none';
+                const isKanbanLoaded = directoryHandle && document.getElementById('kanbanView').style.display !== 'none';
                 const currentProject = (isKanbanLoaded && directoryHandle) ? directoryHandle.name : '';
 
                 // Show/hide rename and delete buttons
@@ -297,8 +297,19 @@
         window.addEventListener('DOMContentLoaded', async () => {
             const savedHandle = await loadDirectoryHandle();
             if (!await tryRestorePreviousDirectory(savedHandle)) {
-                await loadSiblingBoard();
-                if (!directoryHandle && (savedHandle || httpPreview)) {
+                const localFile = location.protocol === 'file:' && 'showDirectoryPicker' in window;
+                if (localFile && savedHandle) {
+                    try {
+                        if (await savedHandle.queryPermission({ mode: 'read' }) === 'granted') {
+                            await loadFolderPreview(savedHandle);
+                        }
+                    } catch (error) {
+                        console.warn('Could not read the saved board:', error);
+                    }
+                } else {
+                    await loadSiblingBoard();
+                }
+                if (!directoryHandle && (localFile || savedHandle || readOnlyPreview)) {
                     showFolderPermissionDialog(savedHandle);
                 }
             }
@@ -321,14 +332,42 @@
         const folderPermissionError = document.getElementById('folderPermissionError');
 
         function showFolderPermissionDialog(savedHandle) {
+            const localSetup = location.protocol === 'file:';
             document.getElementById('folderPermissionDescription').textContent = savedHandle
                 ? t('preview.savedPermission', { name: savedHandle.name })
-                : t('preview.permission');
-            document.getElementById('keepViewingBtn').textContent = t(httpPreview ? 'preview.keepViewing' : 'preview.notNow');
+                : t(localSetup ? 'preview.readFolder' : 'preview.permission');
+            document.getElementById('keepViewingBtn').textContent = t(readOnlyPreview ? 'preview.keepViewing' : 'preview.notNow');
             folderPermissionAction.textContent = t(savedHandle ? 'preview.allowAccess' : 'preview.chooseFolder');
-            folderPermissionAction.onclick = savedHandle ? () => allowSavedFolderAccess(savedHandle) : chooseBoardFolder;
+            folderPermissionAction.onclick = savedHandle
+                ? () => allowSavedFolderAccess(savedHandle)
+                : (localSetup ? chooseLocalBoardFolder : chooseBoardFolder);
             folderPermissionError.textContent = '';
-            folderPermissionDialog.showModal();
+            if (!folderPermissionDialog.open) folderPermissionDialog.showModal();
+        }
+
+        async function chooseLocalBoardFolder() {
+            folderPermissionAction.disabled = true;
+            folderPermissionError.textContent = '';
+            try {
+                const handle = await window.showDirectoryPicker({ mode: 'read' });
+                await loadFolderPreview(handle);
+                await saveDirectoryHandle(handle, '');
+                if (await handle.queryPermission({ mode: 'readwrite' }) === 'granted') {
+                    directoryHandle = handle;
+                    await showEditableBoard();
+                } else {
+                    showFolderPermissionDialog(handle);
+                }
+            } catch (error) {
+                if (error.name === 'NotFoundError') {
+                    folderPermissionError.textContent = t('preview.missingBoard');
+                } else if (error.name !== 'AbortError') {
+                    console.error('Could not open the local board:', error);
+                    folderPermissionError.textContent = t('notif.folderError');
+                }
+            } finally {
+                folderPermissionAction.disabled = false;
+            }
         }
 
         async function allowSavedFolderAccess(savedHandle) {

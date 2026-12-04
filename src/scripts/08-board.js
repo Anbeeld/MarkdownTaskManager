@@ -29,7 +29,7 @@
                         </div>
                         <div style="display: flex; align-items: center; gap: 0.5rem;">
                             <div class="column-count">${columnTasks.length}</div>
-                            ${httpPreview ? '' : '<button class="column-add-btn">+</button>'}
+                            ${readOnlyPreview ? '' : '<button class="column-add-btn">+</button>'}
                         </div>
                     </div>
                     <div class="task-list" ondrop="drop(event)" ondragover="allowDrop(event)">
@@ -81,7 +81,7 @@
         function createTaskElement(task) {
             const taskEl = document.createElement('div');
             taskEl.className = 'task-card';
-            taskEl.draggable = !httpPreview;
+            taskEl.draggable = !readOnlyPreview;
             taskEl.dataset.taskId = task.id;
 
             // Deadline accent on the card border (red overdue / orange due-soon).
@@ -112,7 +112,7 @@
             taskEl.innerHTML = `
                 <div class="task-header">
                     <span class="task-id">${escapeHtml(task.id)}</span>
-                    ${httpPreview ? '' : `<button class="task-edit-btn" data-edit-task="1" style="background: none; border: none; cursor: pointer; font-size: 1.1rem; padding: 0.25rem;">✏️</button>`}
+                    ${readOnlyPreview ? '' : `<button class="task-edit-btn" data-edit-task="1" style="background: none; border: none; cursor: pointer; font-size: 1.1rem; padding: 0.25rem;">✏️</button>`}
                 </div>
                 <div class="task-title">${escapeHtml(task.title)}</div>
                 ${task.description ? `<div class="task-description">${markdownToHtml(task.description)}</div>` : ''}
@@ -137,7 +137,7 @@
             });
 
             taskEl.addEventListener('click', () => showTaskDetail(task));
-            if (!httpPreview) {
+            if (!readOnlyPreview) {
                 taskEl.addEventListener('dragstart', drag);
                 attachTouchDrag(taskEl);
             }
@@ -147,7 +147,7 @@
 
         // Drag & Drop
         function allowDrop(event) {
-            if (!httpPreview) event.preventDefault();
+            if (!readOnlyPreview) event.preventDefault();
         }
 
         function drag(event) {
@@ -196,7 +196,7 @@
         }
 
         function drop(event) {
-            if (httpPreview) return;
+            if (readOnlyPreview) return;
             event.preventDefault();
             const taskId = event.dataTransfer.getData('taskId');
 

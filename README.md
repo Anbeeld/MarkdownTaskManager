@@ -64,12 +64,11 @@ That's all! 🎉
 ### First use
 
 On first launch:
-1. The application requests access to a folder
-2. If the folder is empty, it automatically creates:
-   - `kanban.md` - Your active tasks
-   - `archive.md` - Your archived tasks
-3. You can give a name to the project
-4. The project is remembered for next sessions
+1. Choose the folder containing `kanban.md` when the startup dialog asks for read access. The browser requires you to select the folder, even when it contains the HTML page.
+2. The board opens as soon as the selected folder is verified. The app loads `archive.md` when it exists.
+3. Select **Allow access** to enable editing in the same folder, or **Keep viewing** to leave it read-only. The folder is remembered for future visits.
+
+For a new board, dismiss the startup dialog and use **Folder** in the toolbar to choose an empty folder and initialize the two Markdown files.
 
 ---
 

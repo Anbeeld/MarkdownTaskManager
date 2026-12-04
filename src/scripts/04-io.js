@@ -26,24 +26,43 @@
                 // A user can connect a folder while the sibling files are loading.
                 if (directoryHandle) return;
 
-                currentKanbanContent = board;
-                parseMarkdown(board);
-                archivedTasks = archive === null ? [] : parseTaskBlocks(archive, 'archived', true);
-                httpPreview = true;
-                updateAutocomplete();
-                renderKanban();
-
-                document.getElementById('welcomeScreen').style.display = 'none';
-                document.getElementById('kanbanView').style.display = 'block';
-                document.getElementById('filterBar').style.display = 'block';
-                document.getElementById('archiveBtn').style.display = 'inline-flex';
+                showBoardPreview(board, archive);
             } catch (error) {
                 console.warn('Could not load the sibling Kanban board:', error);
             }
         }
 
+        async function loadFolderPreview(handle) {
+            const boardFile = await handle.getFileHandle('kanban.md');
+            const board = await (await boardFile.getFile()).text();
+            let archive = null;
+            try {
+                const archiveFile = await handle.getFileHandle('archive.md');
+                archive = await (await archiveFile.getFile()).text();
+            } catch (error) {
+                if (error.name !== 'NotFoundError') {
+                    console.warn('Could not read the local archive:', error);
+                }
+            }
+            if (!directoryHandle) showBoardPreview(board, archive);
+        }
+
+        function showBoardPreview(board, archive) {
+            currentKanbanContent = board;
+            parseMarkdown(board);
+            archivedTasks = archive === null ? [] : parseTaskBlocks(archive, 'archived', true);
+            readOnlyPreview = true;
+            updateAutocomplete();
+            renderKanban();
+
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('kanbanView').style.display = 'block';
+            document.getElementById('filterBar').style.display = 'block';
+            document.getElementById('archiveBtn').style.display = 'inline-flex';
+        }
+
         async function loadKanbanFile() {
-            httpPreview = false;
+            readOnlyPreview = false;
             if (folderPermissionDialog.open) folderPermissionDialog.close();
             try {
                 kanbanFileHandle = await directoryHandle.getFileHandle('kanban.md');

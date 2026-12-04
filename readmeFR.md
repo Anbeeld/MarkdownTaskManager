@@ -62,12 +62,11 @@ C'est tout ! 🎉
 ### Première utilisation
 
 Au premier lancement :
-1. L'application demande l'accès à un dossier
-2. Si le dossier est vide, elle crée automatiquement :
-   - `kanban.md` - Vos tâches actives
-   - `archive.md` - Vos tâches archivées
-3. Vous pouvez donner un nom au projet
-4. Le projet est mémorisé pour les prochaines sessions
+1. Choisissez le dossier contenant `kanban.md` à la demande d’accès en lecture. Le navigateur demande de sélectionner le dossier, même s’il contient la page HTML.
+2. Le tableau s’ouvre dès que le dossier sélectionné est vérifié. L’application charge `archive.md` s’il existe.
+3. Choisissez **Autoriser l’accès** pour modifier le tableau, ou **Continuer en lecture seule** pour le consulter. Le dossier est mémorisé pour les prochaines visites.
+
+Pour créer un tableau, fermez la boîte de dialogue initiale et choisissez un dossier vide via **Dossier** dans la barre d’outils.
 
 ---
 
