@@ -1036,9 +1036,11 @@ xdg-open task-manager.html  # Linux
 start task-manager.html  # Windows
 
 # Ou héberger localement (optionnel)
-python -m http.server 8000
+python -m http.server 8000 --bind 127.0.0.1
 # Puis ouvrir http://localhost:8000/task-manager.html
 ```
+
+En HTTP, l’application ouvre un aperçu en lecture seule de `kanban.md` et de `archive.md` s’il existe dans le même dossier. Actualisez la page pour voir les modifications sur disque. Choisissez **Dossier** pour autoriser les modifications. L’application rouvre un dossier mémorisé en mode édition si le navigateur autorise toujours l’écriture.
 
 ### Installation sur un nouveau projet
 

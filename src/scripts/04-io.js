@@ -1,4 +1,51 @@
+        function isHttpPage() {
+            return location.protocol === 'http:' || location.protocol === 'https:';
+        }
+
+        async function readSiblingMarkdown(path) {
+            const response = await fetch(path, { cache: 'no-store' });
+            // Some static hosts return the HTML page for missing files.
+            if (response.status === 404 || response.headers.get('Content-Type')?.includes('text/html')) {
+                return null;
+            }
+            if (!response.ok) throw new Error(`Could not read ${path} (HTTP ${response.status})`);
+            return response.text();
+        }
+
+        async function loadSiblingBoard() {
+            if (!isHttpPage()) return;
+
+            try {
+                const board = await readSiblingMarkdown('./kanban.md');
+                if (board === null) return;
+
+                const archive = await readSiblingMarkdown('./archive.md').catch(error => {
+                    console.warn('Could not load the sibling archive:', error);
+                    return null;
+                });
+                // A user can connect a folder while the sibling files are loading.
+                if (directoryHandle) return;
+
+                currentKanbanContent = board;
+                parseMarkdown(board);
+                archivedTasks = archive === null ? [] : parseTaskBlocks(archive, 'archived', true);
+                httpPreview = true;
+                updateAutocomplete();
+                renderKanban();
+
+                document.getElementById('welcomeScreen').style.display = 'none';
+                document.getElementById('kanbanView').style.display = 'block';
+                document.getElementById('filterBar').style.display = 'block';
+                document.getElementById('archiveBtn').style.display = 'inline-flex';
+                document.getElementById('httpPreviewNotice').hidden = false;
+            } catch (error) {
+                console.warn('Could not load the sibling Kanban board:', error);
+            }
+        }
+
         async function loadKanbanFile() {
+            httpPreview = false;
+            document.getElementById('httpPreviewNotice').hidden = true;
             try {
                 kanbanFileHandle = await directoryHandle.getFileHandle('kanban.md');
                 const file = await kanbanFileHandle.getFile();

@@ -150,7 +150,7 @@
 
         async function openArchiveModal() {
             console.log('\n📂 === OPENING ARCHIVE MODAL ===');
-            await loadArchive();
+            if (!httpPreview) await loadArchive();
             renderArchiveList();
             document.getElementById('archiveModal').classList.add('active');
             console.log('✓ Archive modal opened');
@@ -197,10 +197,11 @@
                                 <span style="background: #6b7280; color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600;">${task.id}</span>
                                 <strong style="margin-left: 0.5rem; font-size: 1.1rem;">${escapeHtml(task.title)}</strong>
                             </div>
+                            ${httpPreview ? '' : `
                             <div style="display: flex; gap: 0.5rem;">
                                 <button onclick="event.stopPropagation(); deleteTask('${task.id}', true)" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.85rem; background: #ef4444; color: white;">🗑️</button>
                                 <button onclick="event.stopPropagation(); unarchiveTask('${task.id}')" class="btn btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">${t('action.restore')}</button>
-                            </div>
+                            </div>`}
                         </div>
                         ${task.description ? `<p style="color: var(--text-secondary, #666); margin: 0.5rem 0;">${markdownToHtml(task.description)}</p>` : ''}
                         <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem;">

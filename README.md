@@ -1073,9 +1073,11 @@ xdg-open task-manager.html  # Linux
 start task-manager.html  # Windows
 
 # Or host locally (optional)
-python -m http.server 8000
+python -m http.server 8000 --bind 127.0.0.1
 # Then open http://localhost:8000/task-manager.html
 ```
+
+When served over HTTP, the app opens a read-only preview from the sibling `kanban.md` and optional `archive.md`. Refresh the page to pick up changes made on disk. Choose **Folder** to grant editing access. The app restores a saved folder in editing mode when the browser still grants write access.
 
 ### Installation on a new project
 

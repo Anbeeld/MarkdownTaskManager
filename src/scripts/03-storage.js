@@ -272,9 +272,11 @@
 
             if (savedHandle) {
                 try {
-                    // Verify we still have permission
-                    console.log('Verifying permissions...');
-                    if (await verifyPermission(savedHandle)) {
+                    // Let the HTTP preview open without a permission prompt.
+                    const canRestore = isHttpPage()
+                        ? await savedHandle.queryPermission({ mode: 'readwrite' }) === 'granted'
+                        : await verifyPermission(savedHandle);
+                    if (canRestore) {
                         console.log('Permission granted, loading kanban file...');
                         directoryHandle = savedHandle;
                         await loadKanbanFile();
@@ -304,7 +306,9 @@
 
         // Initialize on page load
         window.addEventListener('DOMContentLoaded', async () => {
-            await tryRestorePreviousDirectory();
+            if (!await tryRestorePreviousDirectory()) {
+                await loadSiblingBoard();
+            }
 
             // Add event listener for project selector
             document.getElementById('projectSelector').addEventListener('change', async (e) => {
@@ -319,7 +323,7 @@
         document.getElementById('selectFolderBtn').addEventListener('click', async () => {
             try {
                 // Start in last used directory if available
-                const options = {};
+                const options = { mode: 'readwrite' };
                 if (directoryHandle) {
                     options.startIn = directoryHandle;
                 }

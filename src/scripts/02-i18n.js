@@ -11,6 +11,7 @@
                 'header.renameProject': 'Rename project',
                 'header.deleteProject': 'Remove project from list',
                 'header.folder': '📁 Folder',
+                'preview.notice': 'Read-only preview. Choose Folder to edit.',
                 'header.newTask': '➕ Task',
                 'header.archives': '📦 Archives',
                 'header.columns': '⚙️ Columns',
@@ -190,6 +191,7 @@
                 'header.renameProject': 'Renommer le projet',
                 'header.deleteProject': 'Retirer le projet de la liste',
                 'header.folder': '📁 Dossier',
+                'preview.notice': 'Aperçu en lecture seule. Choisissez Dossier pour modifier le tableau.',
                 'header.newTask': '➕ Tâche',
                 'header.archives': '📦 Archives',
                 'header.columns': '⚙️ Colonnes',
@@ -369,6 +371,7 @@
                 'header.renameProject': 'Projekt umbenennen',
                 'header.deleteProject': 'Projekt aus Liste entfernen',
                 'header.folder': '📁 Ordner',
+                'preview.notice': 'Schreibgeschützte Vorschau. Wählen Sie zum Bearbeiten Ordner aus.',
                 'header.newTask': '➕ Aufgabe',
                 'header.archives': '📦 Archiv',
                 'header.columns': '⚙️ Spalten',
@@ -547,6 +550,7 @@
                 'header.renameProject': '重命名项目',
                 'header.deleteProject': '从列表中移除项目',
                 'header.folder': '📁 文件夹',
+                'preview.notice': '只读预览。选择文件夹以编辑看板。',
                 'header.newTask': '➕ 任务',
                 'header.archives': '📦 归档',
                 'header.columns': '⚙️ 列设置',
@@ -837,6 +841,7 @@
             document.getElementById('renameProjectBtn').title = t('header.renameProject');
             document.getElementById('deleteProjectBtn').title = t('header.deleteProject');
             document.getElementById('selectFolderBtn').innerHTML = t('header.folder');
+            document.getElementById('httpPreviewNotice').textContent = t('preview.notice');
             document.getElementById('newTaskBtn').innerHTML = t('header.newTask');
             document.getElementById('archiveBtn').innerHTML = t('header.archives');
             document.getElementById('manageColsBtn').innerHTML = t('header.columns');

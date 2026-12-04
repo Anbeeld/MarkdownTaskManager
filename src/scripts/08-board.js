@@ -29,7 +29,7 @@
                         </div>
                         <div style="display: flex; align-items: center; gap: 0.5rem;">
                             <div class="column-count">${columnTasks.length}</div>
-                            <button class="column-add-btn">+</button>
+                            ${httpPreview ? '' : '<button class="column-add-btn">+</button>'}
                         </div>
                     </div>
                     <div class="task-list" ondrop="drop(event)" ondragover="allowDrop(event)">
@@ -42,8 +42,10 @@
                 // Bind the per-column "+" handler in JS (no inline onclick) so the
                 // column id is passed as a value, never concatenated into HTML.
                 const addBtn = columnEl.querySelector('.column-add-btn');
-                addBtn.title = t('taskForm.newTask');
-                addBtn.addEventListener('click', () => openTaskModal(null, column.id));
+                if (addBtn) {
+                    addBtn.title = t('taskForm.newTask');
+                    addBtn.addEventListener('click', () => openTaskModal(null, column.id));
+                }
 
                 columnTasks.forEach(task => {
                     const taskEl = createTaskElement(task);
@@ -79,7 +81,7 @@
         function createTaskElement(task) {
             const taskEl = document.createElement('div');
             taskEl.className = 'task-card';
-            taskEl.draggable = true;
+            taskEl.draggable = !httpPreview;
             taskEl.dataset.taskId = task.id;
 
             // Deadline accent on the card border (red overdue / orange due-soon).
@@ -110,7 +112,7 @@
             taskEl.innerHTML = `
                 <div class="task-header">
                     <span class="task-id">${escapeHtml(task.id)}</span>
-                    <button class="task-edit-btn" data-edit-task="1" style="background: none; border: none; cursor: pointer; font-size: 1.1rem; padding: 0.25rem;">✏️</button>
+                    ${httpPreview ? '' : `<button class="task-edit-btn" data-edit-task="1" style="background: none; border: none; cursor: pointer; font-size: 1.1rem; padding: 0.25rem;">✏️</button>`}
                 </div>
                 <div class="task-title">${escapeHtml(task.title)}</div>
                 ${task.description ? `<div class="task-description">${markdownToHtml(task.description)}</div>` : ''}
@@ -134,16 +136,18 @@
                 el.addEventListener('click', (e) => { e.stopPropagation(); clickToFilter(el.dataset.filter, el.dataset.filterValue); });
             });
 
-            taskEl.addEventListener('dragstart', drag);
             taskEl.addEventListener('click', () => showTaskDetail(task));
-            attachTouchDrag(taskEl);
+            if (!httpPreview) {
+                taskEl.addEventListener('dragstart', drag);
+                attachTouchDrag(taskEl);
+            }
 
             return taskEl;
         }
 
         // Drag & Drop
         function allowDrop(event) {
-            event.preventDefault();
+            if (!httpPreview) event.preventDefault();
         }
 
         function drag(event) {
@@ -192,6 +196,7 @@
         }
 
         function drop(event) {
+            if (httpPreview) return;
             event.preventDefault();
             const taskId = event.dataTransfer.getData('taskId');
 

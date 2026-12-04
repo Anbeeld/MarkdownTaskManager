@@ -7,12 +7,12 @@
 
             let actionsHtml = `<button class="btn btn-secondary" onclick="closeModal()">${t('taskDetail.close')}</button>`;
 
-            // If coming from the archiveModal, hide: archive, edit, and delete buttons
+            // Hide editing actions in the archive and the HTTP preview.
             wasArchiveModalActive = archiveModal.classList.contains('active');
             if (wasArchiveModalActive) {
                 archiveModal.classList.remove('active');
             }
-            else {
+            else if (!httpPreview) {
                 actionsHtml += `<button class="btn btn-primary" onclick="editCurrentTask()">${t('taskDetail.edit')}</button>`;
                 actionsHtml += `<button class="btn btn-secondary" onclick="archiveCurrentTask()">${t('taskDetail.archive')}</button>`;
                 actionsHtml += `<button class="btn btn-secondary" onclick="deleteCurrentTask()">${t('taskDetail.delete')}</button>`;
@@ -130,14 +130,14 @@
                                 const escapedText = st.text.replace(/</g, '&lt;').replace(/>/g, '&gt;');
                                 return `
                                 <li style="padding: 0.5rem; margin-bottom: 0.25rem; background: var(--bg); border-radius: 4px; display: flex; align-items: center; gap: 0.5rem;">
-                                    <input type="checkbox" ${st.completed ? 'checked' : ''} onchange="toggleSubtask('${task.id}', ${idx})" style="width: 18px; height: 18px; cursor: pointer;">
-                                    <span ondblclick="editSubtask('${task.id}', ${idx})" style="flex: 1; ${st.completed ? 'text-decoration: line-through; color: var(--text-secondary);' : ''} cursor: pointer;" title="${t('tooltip.doubleClickEdit')}">${escapedText}</span>
-                                    <button onclick="deleteSubtask('${task.id}', ${idx})" style="background: none; border: none; cursor: pointer; color: #e53e3e; font-size: 1.1rem; padding: 0.25rem;" title="${t('tooltip.delete')}">🗑️</button>
+                                    <input type="checkbox" ${st.completed ? 'checked' : ''} ${httpPreview ? 'disabled' : ''} onchange="toggleSubtask('${task.id}', ${idx})" style="width: 18px; height: 18px; cursor: pointer;">
+                                    <span ${httpPreview ? '' : `ondblclick="editSubtask('${task.id}', ${idx})" title="${t('tooltip.doubleClickEdit')}"`} style="flex: 1; ${st.completed ? 'text-decoration: line-through; color: var(--text-secondary);' : ''}">${escapedText}</span>
+                                    ${httpPreview ? '' : `<button onclick="deleteSubtask('${task.id}', ${idx})" style="background: none; border: none; cursor: pointer; color: #e53e3e; font-size: 1.1rem; padding: 0.25rem;" title="${t('tooltip.delete')}">🗑️</button>`}
                                 </li>
                                 `;
                             }).join('')}
                         </ul>
-                        ${!wasArchiveModalActive ? `
+                        ${!wasArchiveModalActive && !httpPreview ? `
                         <div style="display: flex; gap: 0.5rem;">
                             <input type="text" id="newSubtaskInput" placeholder="${t('subtask.newPlaceholder')}" onkeypress="if(event.key==='Enter') addSubtask('${task.id}')" style="flex: 1; padding: 0.5rem; border: 2px solid var(--border, #cbd5e0); border-radius: 4px; font-size: 0.9rem; background: var(--bg); color: var(--text);">
                             <button onclick="addSubtask('${task.id}')" class="btn btn-primary" style="padding: 0.5rem 1rem;">${t('taskForm.subtaskAdd')}</button>
