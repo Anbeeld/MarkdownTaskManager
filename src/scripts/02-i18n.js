@@ -12,7 +12,10 @@
                 'header.deleteProject': 'Remove project from list',
                 'header.folder': '📁 Folder',
                 'preview.permissionTitle': 'Allow folder access to edit?',
-                'preview.permission': 'Choose this board’s folder and allow write access to save your changes.',
+                'preview.permission': 'To edit tasks, choose the folder that contains this board.',
+                'preview.savedPermission': 'Allow write access to “{name}” to edit tasks.',
+                'preview.allowAccess': 'Allow access',
+                'preview.notNow': 'Not now',
                 'preview.keepViewing': 'Keep viewing',
                 'preview.chooseFolder': 'Choose folder',
                 'header.newTask': '➕ Task',
@@ -195,7 +198,10 @@
                 'header.deleteProject': 'Retirer le projet de la liste',
                 'header.folder': '📁 Dossier',
                 'preview.permissionTitle': 'Autoriser l’accès au dossier pour modifier le tableau ?',
-                'preview.permission': 'Sélectionnez le dossier du tableau et autorisez l’écriture pour enregistrer vos modifications.',
+                'preview.permission': 'Pour modifier les tâches, choisissez le dossier du tableau.',
+                'preview.savedPermission': 'Autorisez l’écriture dans « {name} » pour modifier les tâches.',
+                'preview.allowAccess': 'Autoriser l’accès',
+                'preview.notNow': 'Pas maintenant',
                 'preview.keepViewing': 'Continuer en lecture seule',
                 'preview.chooseFolder': 'Choisir un dossier',
                 'header.newTask': '➕ Tâche',
@@ -378,7 +384,10 @@
                 'header.deleteProject': 'Projekt aus Liste entfernen',
                 'header.folder': '📁 Ordner',
                 'preview.permissionTitle': 'Ordnerzugriff zum Bearbeiten erlauben?',
-                'preview.permission': 'Wählen Sie den Ordner des Boards und erlauben Sie den Schreibzugriff, um Änderungen zu speichern.',
+                'preview.permission': 'Wählen Sie den Ordner des Boards, um Aufgaben zu bearbeiten.',
+                'preview.savedPermission': 'Erlauben Sie den Schreibzugriff auf „{name}“, um Aufgaben zu bearbeiten.',
+                'preview.allowAccess': 'Zugriff erlauben',
+                'preview.notNow': 'Nicht jetzt',
                 'preview.keepViewing': 'Weiter ansehen',
                 'preview.chooseFolder': 'Ordner auswählen',
                 'header.newTask': '➕ Aufgabe',
@@ -560,7 +569,10 @@
                 'header.deleteProject': '从列表中移除项目',
                 'header.folder': '📁 文件夹',
                 'preview.permissionTitle': '允许访问文件夹以编辑看板？',
-                'preview.permission': '选择此看板的文件夹并授予写入权限，以保存更改。',
+                'preview.permission': '请选择此看板所在的文件夹，以编辑任务。',
+                'preview.savedPermission': '请授予对“{name}”的写入权限，以编辑任务。',
+                'preview.allowAccess': '允许访问',
+                'preview.notNow': '暂不允许',
                 'preview.keepViewing': '继续查看',
                 'preview.chooseFolder': '选择文件夹',
                 'header.newTask': '➕ 任务',
@@ -854,9 +866,6 @@
             document.getElementById('deleteProjectBtn').title = t('header.deleteProject');
             document.getElementById('selectFolderBtn').innerHTML = t('header.folder');
             document.getElementById('folderPermissionTitle').textContent = t('preview.permissionTitle');
-            document.getElementById('folderPermissionDescription').textContent = t('preview.permission');
-            document.getElementById('keepViewingBtn').textContent = t('preview.keepViewing');
-            document.getElementById('choosePermissionFolderBtn').textContent = t('preview.chooseFolder');
             document.getElementById('newTaskBtn').innerHTML = t('header.newTask');
             document.getElementById('archiveBtn').innerHTML = t('header.archives');
             document.getElementById('manageColsBtn').innerHTML = t('header.columns');

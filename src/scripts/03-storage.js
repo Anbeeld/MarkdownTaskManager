@@ -265,49 +265,42 @@
             }
         }
 
-        // Try to restore previous directory on page load
-        async function tryRestorePreviousDirectory() {
-            const savedHandle = await loadDirectoryHandle();
-            console.log('Attempting to restore previous directory:', savedHandle ? savedHandle.name : 'none');
+        async function showEditableBoard() {
+            await loadKanbanFile();
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('kanbanView').style.display = 'block';
+            document.getElementById('filterBar').style.display = 'block';
+            document.getElementById('newTaskBtn').style.display = 'inline-flex';
+            document.getElementById('archiveBtn').style.display = 'inline-flex';
+            document.getElementById('manageColsBtn').style.display = 'inline-flex';
+            await updateProjectSelector();
+        }
 
+        // Inspect saved permission on startup. Only the dialog button can request it.
+        async function tryRestorePreviousDirectory(savedHandle) {
             if (savedHandle) {
                 try {
-                    // Let the HTTP preview open without a permission prompt.
-                    const canRestore = isHttpPage()
-                        ? await savedHandle.queryPermission({ mode: 'readwrite' }) === 'granted'
-                        : await verifyPermission(savedHandle);
-                    if (canRestore) {
-                        console.log('Permission granted, loading kanban file...');
+                    if (await savedHandle.queryPermission({ mode: 'readwrite' }) === 'granted') {
                         directoryHandle = savedHandle;
-                        await loadKanbanFile();
-
-                        document.getElementById('welcomeScreen').style.display = 'none';
-                        document.getElementById('kanbanView').style.display = 'block';
-                        document.getElementById('filterBar').style.display = 'block';
-                        document.getElementById('newTaskBtn').style.display = 'inline-flex';
-                        document.getElementById('archiveBtn').style.display = 'inline-flex';
-                        document.getElementById('manageColsBtn').style.display = 'inline-flex';
-
+                        await showEditableBoard();
                         showNotification(t('notif.projectRestored'), 'success');
-                        await updateProjectSelector(); // Show project selector
-                        console.log('Project restored successfully');
                         return true;
-                    } else {
-                        console.log('Permission denied or cancelled');
                     }
                 } catch (error) {
                     console.error('Could not restore previous directory:', error);
                 }
             }
-            // Even if no project is loaded, update selector to show recent projects
             await updateProjectSelector();
             return false;
         }
 
-        // Initialize on page load
         window.addEventListener('DOMContentLoaded', async () => {
-            if (!await tryRestorePreviousDirectory()) {
+            const savedHandle = await loadDirectoryHandle();
+            if (!await tryRestorePreviousDirectory(savedHandle)) {
                 await loadSiblingBoard();
+                if (!directoryHandle && (savedHandle || httpPreview)) {
+                    showFolderPermissionDialog(savedHandle);
+                }
             }
 
             // Add event listener for project selector
@@ -324,7 +317,38 @@
 
         folderPermissionDialog.addEventListener('close', () => folderButton.focus());
         folderButton.addEventListener('click', chooseBoardFolder);
-        document.getElementById('choosePermissionFolderBtn').addEventListener('click', chooseBoardFolder);
+        const folderPermissionAction = document.getElementById('choosePermissionFolderBtn');
+        const folderPermissionError = document.getElementById('folderPermissionError');
+
+        function showFolderPermissionDialog(savedHandle) {
+            document.getElementById('folderPermissionDescription').textContent = savedHandle
+                ? t('preview.savedPermission', { name: savedHandle.name })
+                : t('preview.permission');
+            document.getElementById('keepViewingBtn').textContent = t(httpPreview ? 'preview.keepViewing' : 'preview.notNow');
+            folderPermissionAction.textContent = t(savedHandle ? 'preview.allowAccess' : 'preview.chooseFolder');
+            folderPermissionAction.onclick = savedHandle ? () => allowSavedFolderAccess(savedHandle) : chooseBoardFolder;
+            folderPermissionError.textContent = '';
+            folderPermissionDialog.showModal();
+        }
+
+        async function allowSavedFolderAccess(savedHandle) {
+            folderPermissionError.textContent = '';
+            folderPermissionAction.disabled = true;
+            try {
+                if (await savedHandle.requestPermission({ mode: 'readwrite' }) !== 'granted') {
+                    folderPermissionError.textContent = t('notif.permissionDenied');
+                    return;
+                }
+                directoryHandle = savedHandle;
+                await showEditableBoard();
+                showNotification(t('notif.projectRestored'), 'success');
+            } catch (error) {
+                console.error('Could not request access to the saved folder:', error);
+                folderPermissionError.textContent = t('notif.folderError');
+            } finally {
+                folderPermissionAction.disabled = false;
+            }
+        }
 
         async function chooseBoardFolder() {
             try {
@@ -336,18 +360,7 @@
 
                 directoryHandle = await window.showDirectoryPicker(options);
                 await saveDirectoryHandle(directoryHandle); // Save for next time
-                await loadKanbanFile();
-
-                document.getElementById('welcomeScreen').style.display = 'none';
-                document.getElementById('kanbanView').style.display = 'block';
-                document.getElementById('filterBar').style.display = 'block';
-                document.getElementById('newTaskBtn').style.display = 'inline-flex';
-                document.getElementById('archiveBtn').style.display = 'inline-flex';
-                document.getElementById('manageColsBtn').style.display = 'inline-flex';
-
-                // Update project selector now that kanban is visible
-                await updateProjectSelector();
-
+                await showEditableBoard();
                 showNotification(t('notif.folderLoaded'), 'success');
             } catch (error) {
                 if (error.name !== 'AbortError') {

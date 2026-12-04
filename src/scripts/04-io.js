@@ -37,7 +37,6 @@
                 document.getElementById('kanbanView').style.display = 'block';
                 document.getElementById('filterBar').style.display = 'block';
                 document.getElementById('archiveBtn').style.display = 'inline-flex';
-                folderPermissionDialog.showModal();
             } catch (error) {
                 console.warn('Could not load the sibling Kanban board:', error);
             }
